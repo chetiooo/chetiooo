@@ -1,0 +1,24 @@
+{
+  "user": "chetiooo",
+  "color": "#7C3AED",
+  "name": "chetiooo",
+  "tagline": "Make your profile shine.",
+  "bio": "Test profile for the Prilum automation.",
+  "badges": "",
+  "repos": "chetiooo/chetiooo",
+  "link": "https://github.com/chetiooo",
+  "blocks": [
+    "banner",
+    "bio",
+    "metrics",
+    "calendar",
+    "languages",
+    "streak",
+    "activity",
+    "projects"
+  ],
+  "dark": false,
+  "hour": 9,
+  "photo": false,
+  "sections": {}
+}
