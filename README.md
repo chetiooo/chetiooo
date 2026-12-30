@@ -31,3 +31,7 @@
 </picture>
 
 <p><a href="https://www.instagram.com/bnacci"><img src="./studio/social/instagram.svg" alt="Instagram" height="36"></a></p>
+
+<!-- prilum:credit -->
+<p align="center"><a href="https://www.triooo.com.br/prilum"><img src="./studio/prilum.svg" alt="Created with Prilum" height="28"></a></p>
+<!-- /prilum:credit -->
