@@ -146,20 +146,61 @@ async function projectLogo(api, repo, info) {
     : "";
 }
 
+/** What only GraphQL counts apart. The badges say "unknown" without it. */
+async function projectDetails(api, repo) {
+  const [owner, name] = repo.split("/");
+  try {
+    const { data } = await api("graphql", {
+      query:
+        "query($owner:String!,$name:String!){repository(owner:$owner,name:$name){issues(states:OPEN){totalCount}pullRequests(states:OPEN){totalCount}watchers{totalCount}primaryLanguage{color}defaultBranchRef{target{...on Commit{statusCheckRollup{state}}}}}}",
+      variables: { owner, name },
+    });
+    const {
+      issues,
+      pullRequests,
+      watchers,
+      primaryLanguage,
+      defaultBranchRef,
+    } = data.repository;
+    return {
+      issues: issues.totalCount,
+      pulls: pullRequests.totalCount,
+      watchers: watchers.totalCount,
+      languageColor: primaryLanguage?.color ?? "",
+      build: defaultBranchRef?.target?.statusCheckRollup?.state ?? "",
+    };
+  } catch {
+    return {};
+  }
+}
+
 /** `logos` keeps images found earlier, which are slow to look for. */
 export async function projectData(api, repo, logos = new Map()) {
   const info = await api("repos/" + repo);
   if (info.private) throw Error("Public projects only");
-  const [logo, versions] = await Promise.all([
+  const [logo, versions, details] = await Promise.all([
     logos.get(repo) || projectLogo(api, repo, info),
     api("repos/" + repo + "/releases?per_page=100"),
+    projectDetails(api, repo),
   ]);
   if (logo) logos.set(repo, logo);
   const releases = versions.filter((v) => !v.draft && !v.prerelease);
   return {
     repo,
     logo,
+    description: (info.description ?? "").slice(0, 200),
+    language: info.language ?? "",
     stars: info.stargazers_count,
+    forks: info.forks_count,
+    // The key is NOASSERTION when GitHub does not recognize the text.
+    license:
+      info.license?.spdx_id === "NOASSERTION"
+        ? "Custom"
+        : (info.license?.spdx_id ?? ""),
+    archived: !!info.archived,
+    pushed: info.pushed_at,
+    size: info.size,
+    ...details,
     tag: releases[0]?.tag_name,
     downloads: releases
       .flatMap((v) => v.assets)

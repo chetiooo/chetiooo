@@ -1,8 +1,15 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { creditFile, creditSvg } from "./credit.mjs";
-import { validate, render, renderedBlock } from "./engine.mjs";
+import { drawings, themed, validate } from "./engine.mjs";
 import { githubClient, projectData, readData } from "./github.mjs";
 // Draws the SVGs. README.md belongs to publish.mjs, which runs later.
 const c = JSON.parse(readFileSync("studio/profile.json", "utf8"));
@@ -39,12 +46,18 @@ const avatar =
       ";base64," +
       readFileSync("studio/avatar." + extension).toString("base64")
     : "";
-for (const k of c.blocks.filter(
-  (k) => renderedBlock(k) && !c.sections?.[k]?.hidden,
-))
-  for (const dark of [false, true]) {
-    const svg = render(k, { ...c, dark }, data, avatar);
-    if (svg) writeFileSync("studio/" + k + (dark ? "-dark" : "") + ".svg", svg);
-  }
+// Images of repositories and effects that left the profile are not kept.
+for (const folder of ["projects", "repos"]) {
+  rmSync("studio/" + folder, { recursive: true, force: true });
+  mkdirSync("studio/" + folder, { recursive: true });
+}
+for (const name of readdirSync("studio"))
+  if (/^widget-effect-\d+(?:-dark)?\.svg$/.test(name)) rmSync("studio/" + name);
+for (const dark of [false, true])
+  for (const [name, svg] of Object.entries(
+    drawings({ ...c, dark }, data, avatar),
+  ))
+    if (!dark || themed(name))
+      writeFileSync(`studio/${name}${dark ? "-dark" : ""}.svg`, svg);
 
 writeFileSync(creditFile, creditSvg);

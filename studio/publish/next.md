@@ -1,11 +1,11 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./studio/banner-dark.svg">
-  <img width="100%" src="./studio/banner.svg" alt="chetiooo — Make your profile shine.">
+  <img width="100%" src="./studio/banner.svg" alt="chetiooo — ">
 </picture>
 
-Test profile for the Prilum automation.
 
-<p><img src="./studio/tech/typescript.svg" alt="TypeScript" height="36"> <img src="./studio/tech/react.svg" alt="React" height="36"> <img src="./studio/tech/c-sharp.svg" alt="C#" height="36"> <img src="./studio/tech/pytorch.svg" alt="PyTorch" height="36"></p>
+
+<p><img src="./studio/tech/php.svg" alt="PHP" height="36"> <img src="./studio/tech/javascript.svg" alt="JavaScript" height="36"></p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./studio/metrics-dark.svg">
@@ -19,30 +19,15 @@ Test profile for the Prilum automation.
   <img width="100%" src="./studio/calendar.svg" alt="calendar">
 </picture>
 
-### Languages
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./studio/languages-dark.svg">
-  <img width="100%" src="./studio/languages.svg" alt="languages">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./studio/streak-dark.svg">
-  <img width="100%" src="./studio/streak.svg" alt="streak">
-</picture>
-
-### Activity
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./studio/activity-dark.svg">
-  <img width="100%" src="./studio/activity.svg" alt="activity">
-</picture>
-
 ### Projects
 
+<p><a href="https://github.com/chetiooo/chetiooo"><picture><source media="(prefers-color-scheme: dark)" srcset="./studio/projects/chetiooo--chetiooo-dark.svg"><img src="./studio/projects/chetiooo--chetiooo.svg" alt="chetiooo/chetiooo" width="49%"></picture></a></p>
+
+### Latest releases
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./studio/projects-dark.svg">
-  <img width="100%" src="./studio/projects.svg" alt="projects">
+  <source media="(prefers-color-scheme: dark)" srcset="./studio/releases-dark.svg">
+  <img width="100%" src="./studio/releases.svg" alt="releases">
 </picture>
 
-[chetiooo/chetiooo](https://github.com/chetiooo/chetiooo)
+<p><a href="https://www.instagram.com/bnacci"><img src="./studio/social/instagram.svg" alt="Instagram" height="36"></a></p>

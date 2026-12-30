@@ -44,3 +44,40 @@ export function shades(hex) {
   return (shift, saturation, lightness) =>
     `hsl(${Math.round((h + shift + 360) % 360)} ${Math.round(Math.min(100, s * saturation))}% ${lightness}%)`;
 }
+
+// Widths of Arial Bold, in thousandths of the font size.
+const groups = [
+  [278, " .,/:;|!'IJijl()[]-"],
+  [333, 'ftr"'],
+  [389, "z?"],
+  [556, "0123456789aceksvxy_$"],
+  [611, "bdghnopquFLTZ"],
+  [667, "EPSVXY"],
+  [722, "ABCDHKNRU&"],
+  [778, "GOQw+#"],
+  [889, "Mm%@W"],
+];
+const widths = new Map(
+  groups.flatMap(([width, letters]) =>
+    [...letters].map((letter) => [letter, width]),
+  ),
+);
+const wide =
+  /[\u1100-\u115f\u2e80-\u9fff\uac00-\ud7af\uf900-\ufaff\uff00-\uff60]|\p{Extended_Pictographic}/u;
+/** Estimated width of a text in Arial Bold. */
+export const textWidth = (text, size) =>
+  ([...text.normalize("NFD").replace(/\p{M}/gu, "").normalize()].reduce(
+    (sum, x) => sum + (widths.get(x) ?? (wide.test(x) ? 1000 : 667)),
+    0,
+  ) *
+    size) /
+  1000;
+
+/** Cuts a text that would not fit in a width. */
+export function fit(text, size, width) {
+  if (textWidth(text, size) <= width) return text;
+  const letters = [...text];
+  while (letters.length && textWidth(letters.join("") + "…", size) > width)
+    letters.pop();
+  return letters.join("").trimEnd() + "…";
+}

@@ -1,4 +1,5 @@
-import { esc, rect, svg, txt } from "./svg.mjs";
+import { icon } from "./icons.mjs";
+import { esc, fit, rect, svg, textWidth, txt } from "./svg.mjs";
 
 const number = (value) => Number(value).toLocaleString("en-US");
 const plural = (value) => number(value) + (value === 1 ? " day" : " days");
@@ -103,4 +104,70 @@ export function activity(data, { accent, muted, soft }) {
       txt(844, 180, "Today", 14, muted, 400, "end") +
       txt(16, 19, "Peak: " + number(max) + " per week", 14, muted),
   );
+}
+
+/** Breaks a text in lines, and cuts what is left on the last one. */
+function wrap(text, size, width, count) {
+  const lines = [""];
+  // Scripts without spaces can break anywhere.
+  for (const word of text.match(/[^\s\u3000-\u9fff\uff00-\uffef]+|\s+|./gu) ??
+    []) {
+    const next = lines.at(-1) + word;
+    if (lines.length === count || textWidth(next, size) <= width)
+      lines[lines.length - 1] = next;
+    else lines.push(word.trimStart());
+  }
+  return lines.map((line) => fit(line.trim(), size, width));
+}
+const short = (value) =>
+  Intl.NumberFormat("en-US", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
+
+/** Card of a repository: logo, description and numbers. */
+export function projectCard(repo, project, { accent, dark }) {
+  const ink = dark ? "#f1f2f7" : "#20232b";
+  const muted = dark ? "#b1b6c2" : "#616774";
+  const [owner, name] = repo.split("/");
+  const [width, height] = [424, 158];
+  const logo = project?.logo
+    ? `<clipPath id="logo">${rect(18, 18, 42, 42, "#fff", 10)}</clipPath><image x="18" y="18" width="42" height="42" clip-path="url(#logo)" href="${esc(project.logo)}"/>`
+    : `<rect x="18" y="18" width="42" height="42" rx="10" fill="${accent}" fill-opacity=".16"/>` +
+      icon("book", 29, 29, 20, accent);
+  const tag = project?.tag && fit(project.tag, 12, 84);
+  const tagWidth = tag ? Math.ceil(textWidth(tag, 12)) + 18 : 0;
+  const version = tag
+    ? `<rect x="${width - 18 - tagWidth}" y="20" width="${tagWidth}" height="22" rx="11" fill="${accent}" fill-opacity=".16"/>` +
+      txt(width - 18 - tagWidth / 2, 35, tag, 12, accent, 700, "middle")
+    : "";
+  const about = wrap(
+    project?.description || "No description",
+    // Regular letters are narrower than the measured bold ones.
+    13.4,
+    width - 36,
+    2,
+  )
+    .map((line, i) => txt(18, 84 + i * 19, line, 14, muted))
+    .join("");
+  // Only what the repository has, from the most to the least important.
+  let x = 18;
+  const numbers = [
+    project?.language && [null, project.language],
+    project && ["star", short(project.stars)],
+    project?.forks > 0 && ["fork", short(project.forks)],
+    project?.downloads > 0 && ["download", short(project.downloads)],
+  ]
+    .filter(Boolean)
+    .map(([mark, text]) => {
+      const part =
+        (mark
+          ? icon(mark, x, 129, 15, muted)
+          : `<circle cx="${x + 6}" cy="136.5" r="5.5" fill="${/^#[\da-f]{6}$/i.test(project.languageColor) ? project.languageColor : accent}"/>`) +
+        txt(x + (mark ? 20 : 17), 141, text, 13, muted, 600);
+      x += textWidth(text, 13) + (mark ? 40 : 35);
+      return part;
+    })
+    .join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(repo)}" font-family="Arial,sans-serif"><rect x=".5" y=".5" width="${width - 1}" height="${height - 1}" rx="14" fill="${dark ? "#161b22" : "#fff"}" stroke="${dark ? "#30363d" : "#d8dce4"}"/>${logo}${txt(74, 37, fit(name, 17, width - 92 - (tagWidth && tagWidth + 10)), 17, ink, 700)}${txt(74, 56, fit(owner, 13, 220), 13, muted)}${version}${about}${numbers}</svg>`;
 }

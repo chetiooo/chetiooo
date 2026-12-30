@@ -2,9 +2,9 @@
   "user": "chetiooo",
   "color": "#7C3AED",
   "name": "chetiooo",
-  "tagline": "Make your profile shine.",
-  "bio": "Test profile for the Prilum automation.",
-  "badges": "TypeScript, React, C#, PyTorch",
+  "tagline": "",
+  "bio": "",
+  "badges": "PHP, JavaScript",
   "repos": "chetiooo/chetiooo",
   "link": "https://github.com/chetiooo",
   "blocks": [
@@ -13,13 +13,24 @@
     "badges",
     "metrics",
     "calendar",
-    "languages",
-    "streak",
-    "activity",
-    "projects"
+    "projects",
+    "releases",
+    "social"
   ],
   "dark": false,
   "hour": 9,
-  "photo": false,
-  "sections": {}
+  "photo": true,
+  "sections": {
+    "banner": {
+      "bannerStyle": "grid"
+    },
+    "social": {
+      "links": [
+        {
+          "network": "instagram",
+          "url": "https://instagram.com/bnacci"
+        }
+      ]
+    }
+  }
 }

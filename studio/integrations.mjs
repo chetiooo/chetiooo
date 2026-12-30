@@ -1,5 +1,19 @@
 // Shared by the editor and the dependency-free GitHub Actions runner.
+import { effectFonts, effectNames, effectSpeeds } from "./effects.mjs";
+
 export const integrations = {
+  /** Drawn by Prilum itself, without another service. */
+  effect: {
+    name: "Prilum",
+    docs: "",
+    defaults: {
+      effect: "typing",
+      lines: "Hello, world!;Welcome to my profile",
+      font: "sans",
+      size: 40,
+      speed: "normal",
+    },
+  },
   shields: {
     name: "Shields.io",
     docs: "https://shields.io/",
@@ -223,6 +237,12 @@ export function validWidget(id, section) {
     })
   )
     return false;
+  if (kind === "effect")
+    return (
+      effectNames.includes(w.effect) &&
+      effectFonts.includes(w.font) &&
+      effectSpeeds.includes(w.speed)
+    );
   if (kind === "shields") {
     if (
       w.imageWidthPx !== undefined &&

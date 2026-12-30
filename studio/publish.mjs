@@ -15,7 +15,7 @@ const folder = "studio/publish";
 const read = (file) =>
   existsSync(file) ? withoutCredit(readFileSync(file, "utf8")) : null;
 
-/** Applies base → next to the current text. Edits made on GitHub stay. */
+/** Applies the change from base to next to the current text. Edits made on GitHub stay. */
 function merge(current, base, next) {
   if (current === base || current === next) return next;
   const dir = mkdtempSync(join(tmpdir(), "prilum-"));
