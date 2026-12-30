@@ -104,6 +104,18 @@ export const list = (s) =>
     .split(",")
     .map((x) => x.trim())
     .filter(Boolean);
+/** File name of a technology, such as "c-sharp" for "C#". */
+export const techSlug = (name) =>
+  name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/^\.(?=\w)/, "dot")
+    .replace(/\+/g, "-plus")
+    .replace(/#/g, "-sharp")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "other";
+export const techFile = (name) => "studio/tech/" + techSlug(name) + ".svg";
 export function validate(c) {
   if (
     !c ||
@@ -168,7 +180,8 @@ export function validate(c) {
     Object.keys(initial).some(
       (k) =>
         (k !== "sections" && typeof initial[k] !== typeof c[k]) ||
-        (typeof c[k] === "string" && c[k].length > 500),
+        (typeof c[k] === "string" &&
+          c[k].length > (k === "badges" ? 1500 : 500)),
     )
   )
     return false;
@@ -176,7 +189,7 @@ export function validate(c) {
     c.name.trim().length > 0 &&
     c.name.length <= 32 &&
     c.tagline.length <= 84 &&
-    list(c.badges).length <= 9 &&
+    list(c.badges).length <= 30 &&
     list(c.repos).length <= 6 &&
     list(c.repos).every(
       (r) =>
@@ -398,13 +411,12 @@ export function blockSource(c, k) {
   let source = k.startsWith("md-")
     ? options.source
     : k === "badges"
-      ? list(c.badges).length
-        ? '<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="' +
-          skillUrl(c.badges, true) +
-          '">\n  <img src="' +
-          skillUrl(c.badges, false) +
-          '" alt="Tech stack">\n</picture>'
-        : ""
+      ? list(c.badges)
+          .map(
+            (name) =>
+              `<img src="./${techFile(name)}" alt="${esc(name)}" height="36">`,
+          )
+          .join("\n")
       : k === "bio"
         ? clean(c.bio)
         : k === "link"
@@ -439,13 +451,13 @@ export function blockSource(c, k) {
                     .map((r) => "[" + r + "](https://github.com/" + r + ")")
                     .join(" · ")
                 : "");
-  if (options.width && (renderedBlock(k) || k === "badges"))
+  if (options.width && renderedBlock(k))
     source = source.replace(
       /<img(?: width="100%")? /,
       '<img width="' + options.width + '%" ',
     );
   const align = options.align;
-  const color = k === "social" ? undefined : options.color;
+  const color = ["social", "badges"].includes(k) ? undefined : options.color;
   if (align || (color && !renderedBlock(k))) {
     const style =
       color && !renderedBlock(k) ? ' style="color:' + color + '"' : "";
@@ -475,8 +487,9 @@ export function md(c) {
     })
     .join("");
 }
-export function workflow(c) {
+export function workflow(c, branch = "main") {
   if (!validate(c)) throw Error("Invalid profile");
+  if (!/^[\w./-]+$/.test(branch)) throw Error("Unsupported branch");
   const metrics = metricsJob(c);
   return `name: Prilum
 on:
@@ -484,7 +497,7 @@ on:
   schedule:
     - cron: '23 ${c.hour} * * *'
   push:
-    branches: [main]
+    branches: ['${branch}']
     paths: ['studio/**', '.github/workflows/studio.yml']
 permissions:
   contents: write
@@ -516,7 +529,7 @@ ${metrics}  readme:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main
+          ref: '${branch}'
       - run: node studio/publish.mjs
         env:
           PRILUM_KEY: ${"${{ secrets.PRILUM_KEY }}"}

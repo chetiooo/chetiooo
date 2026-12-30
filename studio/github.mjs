@@ -1,10 +1,10 @@
 import { list, skillUrl } from "./engine.mjs";
 
 export function githubClient(token) {
-  return async (path, body) => {
+  return async (path, body, method = body ? "POST" : "GET") => {
     const readme = path.endsWith("/contents/README.md");
     const response = await fetch("https://api.github.com/" + path, {
-      method: body ? "POST" : "GET",
+      method,
       body: JSON.stringify(body),
       headers: {
         ...(readme ? { Accept: "application/vnd.github.raw+json" } : {}),

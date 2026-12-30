@@ -1,6 +1,6 @@
 // "Created with Prilum" badge. The Action keeps it at the end of README.md and
 // changes nothing else in the file.
-export const prilumUrl = "https://github.com/bnacci/prilum";
+export const prilumUrl = "https://www.triooo.com.br/prilum";
 const start = "<!-- prilum:credit -->";
 const end = "<!-- /prilum:credit -->";
 export const creditFile = "studio/prilum.svg";

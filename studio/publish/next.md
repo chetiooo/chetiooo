@@ -5,6 +5,11 @@
 
 Test profile for the Prilum automation.
 
+<img src="./studio/tech/typescript.svg" alt="TypeScript" height="36">
+<img src="./studio/tech/react.svg" alt="React" height="36">
+<img src="./studio/tech/c-sharp.svg" alt="C#" height="36">
+<img src="./studio/tech/pytorch.svg" alt="PyTorch" height="36">
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./studio/metrics-dark.svg">
   <img width="100%" src="./studio/metrics.svg" alt="metrics">
