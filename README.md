@@ -12,6 +12,8 @@
   <img width="100%" src="./studio/metrics.svg" alt="metrics">
 </picture>
 
+Frase escrita à mão no GitHub.
+
 ### Contributions
 
 <picture>
