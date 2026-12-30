@@ -146,13 +146,15 @@ async function projectLogo(api, repo, info) {
     : "";
 }
 
-export async function projectData(api, repo) {
+/** `logos` keeps images found earlier, which are slow to look for. */
+export async function projectData(api, repo, logos = new Map()) {
   const info = await api("repos/" + repo);
   if (info.private) throw Error("Public projects only");
   const [logo, versions] = await Promise.all([
-    projectLogo(api, repo, info),
+    logos.get(repo) || projectLogo(api, repo, info),
     api("repos/" + repo + "/releases?per_page=100"),
   ]);
+  if (logo) logos.set(repo, logo);
   const releases = versions.filter((v) => !v.draft && !v.prerelease);
   return {
     repo,

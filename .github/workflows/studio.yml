@@ -17,6 +17,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/prilum
+          key: prilum-${{ github.run_id }}
+          restore-keys: prilum-
       - run: node studio/run.mjs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -28,15 +33,6 @@ jobs:
           git commit -m "Update profile images"
           git pull --rebase -X ours
           git push
-  readme:
-    # Only after every image was generated.
-    needs: [render]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: 'main'
       - run: node studio/publish.mjs
         env:
           PRILUM_KEY: ${{ secrets.PRILUM_KEY }}

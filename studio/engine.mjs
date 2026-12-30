@@ -411,12 +411,17 @@ export function blockSource(c, k) {
   let source = k.startsWith("md-")
     ? options.source
     : k === "badges"
-      ? list(c.badges)
-          .map(
-            (name) =>
-              `<img src="./${techFile(name)}" alt="${esc(name)}" height="36">`,
-          )
-          .join("\n")
+      ? list(c.badges).length
+        ? // One paragraph: GitHub would stack images written on their own lines.
+          "<p>" +
+          list(c.badges)
+            .map(
+              (name) =>
+                `<img src="./${techFile(name)}" alt="${esc(name)}" height="36">`,
+            )
+            .join(" ") +
+          "</p>"
+        : ""
       : k === "bio"
         ? clean(c.bio)
         : k === "link"
@@ -491,6 +496,32 @@ export function workflow(c, branch = "main") {
   if (!validate(c)) throw Error("Invalid profile");
   if (!/^[\w./-]+$/.test(branch)) throw Error("Unsupported branch");
   const metrics = metricsJob(c);
+  // README.md comes last: a failure before it stops everything.
+  const publish = `      - run: node studio/publish.mjs
+        env:
+          PRILUM_KEY: ${"${{ secrets.PRILUM_KEY }}"}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Update README"
+          # An edit pushed meanwhile wins; the next run completes the rest.
+          git pull --rebase -X ours
+          git push
+`;
+  // A second machine is only worth the wait when another job draws images.
+  const finish = metrics
+    ? `${metrics}  readme:
+    needs: [render, metrics]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: '${branch}'
+${publish}`
+    : publish;
   return `name: Prilum
 on:
   workflow_dispatch:
@@ -510,6 +541,11 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/prilum
+          key: prilum-${"${{ github.run_id }}"}
+          restore-keys: prilum-
 ${statsSteps(c)}      - run: node studio/run.mjs
         env:
           GH_TOKEN: ${"${{ github.token }}"}
@@ -521,26 +557,5 @@ ${statsSteps(c)}      - run: node studio/run.mjs
           git commit -m "Update profile images"
           git pull --rebase -X ours
           git push
-${metrics}  readme:
-    # Only after every image was generated.
-    needs: [${metrics ? "render, metrics" : "render"}]
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: '${branch}'
-      - run: node studio/publish.mjs
-        env:
-          PRILUM_KEY: ${"${{ secrets.PRILUM_KEY }}"}
-      - run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
-          git diff --cached --quiet && exit 0
-          git commit -m "Update README"
-          # An edit pushed meanwhile wins; the next run completes the rest.
-          git pull --rebase -X ours
-          git push
-`;
+${finish}`;
 }
