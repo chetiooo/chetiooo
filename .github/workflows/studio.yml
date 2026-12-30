@@ -20,13 +20,32 @@ jobs:
       - run: node studio/run.mjs
         env:
           GH_TOKEN: ${{ github.token }}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add studio
+          git diff --cached --quiet && exit 0
+          git commit -m "Update profile images"
+          git pull --rebase -X ours
+          git push
+  readme:
+    # Only after every image was generated.
+    needs: [render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - run: node studio/publish.mjs
+        env:
           PRILUM_KEY: ${{ secrets.PRILUM_KEY }}
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add studio README.md
+          git add -A
           git diff --cached --quiet && exit 0
-          git commit -m "Update profile images"
+          git commit -m "Update README"
           # An edit pushed meanwhile wins; the next run completes the rest.
           git pull --rebase -X ours
           git push

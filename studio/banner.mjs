@@ -298,7 +298,8 @@ const styles = {
         if (lit)
           for (let wy = H - height + 9; wy < H - 6; wy += 12)
             for (let wx = x + 6; wx < x + width - 6; wx += 9)
-              if (r() > (wx < 470 ? 0.94 : 0.62)) out += rect(wx, n(wy), 4, 5, lit);
+              if (r() > (wx < 470 ? 0.94 : 0.62))
+                out += rect(wx, n(wy), 4, 5, lit);
         x += width + 2;
       }
       return out;

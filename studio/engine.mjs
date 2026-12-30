@@ -13,6 +13,7 @@ import { esc, range, rect, svg, txt } from "./svg.mjs";
 /** Files that the exported package runs in GitHub Actions. */
 export const runnerFiles = [
   "run.mjs",
+  "publish.mjs",
   "engine.mjs",
   "banner.mjs",
   "cards.mjs",
@@ -476,6 +477,7 @@ export function md(c) {
 }
 export function workflow(c) {
   if (!validate(c)) throw Error("Invalid profile");
+  const metrics = metricsJob(c);
   return `name: Prilum
 on:
   workflow_dispatch:
@@ -498,15 +500,34 @@ jobs:
 ${statsSteps(c)}      - run: node studio/run.mjs
         env:
           GH_TOKEN: ${"${{ github.token }}"}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add studio
+          git diff --cached --quiet && exit 0
+          git commit -m "Update profile images"
+          git pull --rebase -X ours
+          git push
+${metrics}  readme:
+    # Only after every image was generated.
+    needs: [${metrics ? "render, metrics" : "render"}]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - run: node studio/publish.mjs
+        env:
           PRILUM_KEY: ${"${{ secrets.PRILUM_KEY }}"}
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add studio README.md
+          git add -A
           git diff --cached --quiet && exit 0
-          git commit -m "Update profile images"
+          git commit -m "Update README"
           # An edit pushed meanwhile wins; the next run completes the rest.
           git pull --rebase -X ours
           git push
-${metricsJob(c)}`;
+`;
 }

@@ -1,14 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import {
-  creditFile,
-  creditSvg,
-  removesCredit,
-  withCredit,
-  withoutCredit,
-} from "./credit.mjs";
+import { creditFile, creditSvg } from "./credit.mjs";
 import { validate, render, renderedBlock } from "./engine.mjs";
 import { githubClient, readData } from "./github.mjs";
-// Draws the SVGs. In README.md, only the Prilum badge at the end is managed.
+// Draws the SVGs. README.md belongs to publish.mjs, which runs later.
 const c = JSON.parse(readFileSync("studio/profile.json", "utf8"));
 if (
   !validate(c) ||
@@ -40,10 +34,3 @@ for (const k of c.blocks.filter(
   }
 
 writeFileSync(creditFile, creditSvg);
-if (existsSync("README.md")) {
-  const current = readFileSync("README.md", "utf8");
-  const next = removesCredit(process.env.PRILUM_KEY)
-    ? withoutCredit(current)
-    : withCredit(current);
-  if (next !== current) writeFileSync("README.md", next);
-}
